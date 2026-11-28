@@ -1,3 +1,5 @@
+import { TASKS_BY_TEST_ID } from './tasks';
+
 export type TestSummary = {
   id: string;
   name: string;
@@ -10,18 +12,18 @@ export const TESTS: TestSummary[] = [
     id: '1',
     name: 'React Native Basics',
     description: 'Core components, Flexbox layout, and styling.',
-    numberOfTasks: 10,
+    numberOfTasks: TASKS_BY_TEST_ID['1']?.length ?? 0,
   },
   {
     id: '2',
     name: 'TypeScript Fundamentals',
     description: 'Static types, interfaces, union types, and generics.',
-    numberOfTasks: 8,
+    numberOfTasks: TASKS_BY_TEST_ID['2']?.length ?? 0,
   },
   {
     id: '3',
     name: 'React Navigation',
     description: 'Stack navigator, route params, and typed hooks.',
-    numberOfTasks: 6,
+    numberOfTasks: TASKS_BY_TEST_ID['3']?.length ?? 0,
   },
 ];
