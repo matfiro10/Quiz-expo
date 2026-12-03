@@ -9,8 +9,6 @@ export type HomeStackParamList = {
   Home: undefined;
   Quiz: {
     testId: string;
-    testName?: string;
-    testDescription?: string;
   };
   Score: {
     testId: string;
@@ -25,7 +23,7 @@ export type RootDrawerParamList = {
 };
 
 export type HomeNavigation = CompositeNavigationProp<
-  NativeStackNavigationProp<HomeStackParamList, 'Home'>,
+  NativeStackNavigationProp<HomeStackParamList>,
   DrawerNavigationProp<RootDrawerParamList>
 >;
 

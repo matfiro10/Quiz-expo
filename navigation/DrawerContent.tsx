@@ -21,7 +21,7 @@ export default function DrawerContent(props: DrawerContentComponentProps) {
             onPress={() => {
               props.navigation.navigate('Main', {
                 screen: 'Quiz',
-                params: { testId: test.id, testName: test.name, testDescription: test.description },
+                params: { testId: test.id },
               });
               props.navigation.closeDrawer();
             }}
@@ -37,7 +37,7 @@ const styles = StyleSheet.create({
     marginTop: 12,
     paddingTop: 12,
     borderTopWidth: 1,
-    borderTopColor: '#eee',
+    borderTopColor: '#e5e7eb',
   },
   sectionTitle: {
     marginLeft: 16,
@@ -45,6 +45,6 @@ const styles = StyleSheet.create({
     fontSize: 12,
     fontWeight: '700',
     textTransform: 'uppercase',
-    color: '#777',
+    color: '#6b7280',
   },
 });

@@ -1,14 +1,16 @@
 import 'react-native-gesture-handler';
 
-import { useState, useEffect } from 'react';
-import { ActivityIndicator, View } from 'react-native';
+import { useState, useEffect, useCallback } from 'react';
 import { StatusBar } from 'expo-status-bar';
 import { NavigationContainer } from '@react-navigation/native';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
+import * as SplashScreen from 'expo-splash-screen';
 import RootNavigator from './navigation/RootNavigator';
 import WelcomeScreen from './screens/WelcomeScreen';
 import { hasAcceptedTerms, acceptTerms } from './storage/terms';
+
+SplashScreen.preventAutoHideAsync().catch(() => {});
 
 export default function App() {
   const [accepted, setAccepted] = useState<boolean | null>(null);
@@ -23,24 +25,30 @@ export default function App() {
     try {
       await acceptTerms();
     } catch {
-      // Błąd zapisu nie blokuje przejścia dalej w bieżącej sesji
+
     }
     setAccepted(true);
   };
 
+  const onLayoutRootView = useCallback(() => {
+    if (accepted !== null) {
+      SplashScreen.hideAsync().catch(() => {});
+    }
+  }, [accepted]);
+
+  if (accepted === null) {
+    return null;
+  }
+
   return (
-    <GestureHandlerRootView style={{ flex: 1 }}>
+    <GestureHandlerRootView style={{ flex: 1 }} onLayout={onLayoutRootView}>
       <SafeAreaProvider>
-        {accepted === null ? (
-          <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center' }}>
-            <ActivityIndicator size="large" />
-          </View>
-        ) : !accepted ? (
+        {!accepted ? (
           <WelcomeScreen onAccept={handleAccept} />
         ) : (
           <NavigationContainer>
             <RootNavigator />
-            <StatusBar style="auto" />
+            <StatusBar style="light" />
           </NavigationContainer>
         )}
       </SafeAreaProvider>

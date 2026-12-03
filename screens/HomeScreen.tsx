@@ -44,7 +44,7 @@ export default function HomeScreen() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#fff',
+    backgroundColor: '#f9fafb',
   },
   flatList: {
     flex: 1,
@@ -55,39 +55,41 @@ const styles = StyleSheet.create({
   },
   card: {
     padding: 16,
-    borderRadius: 8,
+    borderRadius: 14,
     borderWidth: 1,
-    borderColor: '#ddd',
-    gap: 4,
+    borderColor: '#e5e7eb',
+    backgroundColor: '#ffffff',
+    gap: 6,
   },
   title: {
     fontSize: 18,
     fontWeight: '600',
+    color: '#111827',
   },
   description: {
     fontSize: 14,
-    color: '#555',
+    color: '#4b5563',
   },
   tasks: {
     fontSize: 12,
-    color: '#777',
+    color: '#6b7280',
     marginTop: 4,
   },
   footer: {
     paddingTop: 16,
     paddingHorizontal: 16,
     borderTopWidth: 1,
-    borderTopColor: '#eee',
-    backgroundColor: '#fff',
+    borderTopColor: '#e5e7eb',
+    backgroundColor: '#ffffff',
   },
   footerButton: {
     padding: 14,
-    borderRadius: 8,
-    backgroundColor: '#222',
+    borderRadius: 12,
+    backgroundColor: '#2563eb',
     alignItems: 'center',
   },
   footerButtonText: {
-    color: '#fff',
+    color: '#ffffff',
     fontSize: 16,
     fontWeight: '600',
   },

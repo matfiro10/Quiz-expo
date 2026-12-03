@@ -19,7 +19,9 @@ type SaveStatus = 'idle' | 'saving' | 'saved';
 
 export default function ScoreScreen({ route, navigation }: Props) {
   const { testId, score, total } = route.params;
-  const testName = TESTS.find((t) => t.id === testId)?.name ?? 'Test';
+  const test = TESTS.find((t) => t.id === testId);
+  const testName = test?.name ?? 'Test';
+  const testType = test?.type ?? 'Inny';
 
   const [nick, setNick] = useState('');
   const [saveStatus, setSaveStatus] = useState<SaveStatus>('idle');
@@ -51,10 +53,10 @@ export default function ScoreScreen({ route, navigation }: Props) {
 
     try {
       await saveQuizResult({
-        testId,
         nick: trimmedNick,
         score,
         total,
+        type: testType,
       });
       setSaveStatus('saved');
     } catch {

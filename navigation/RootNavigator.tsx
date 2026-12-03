@@ -9,13 +9,18 @@ import HomeScreen from '../screens/HomeScreen';
 import QuizScreen from '../screens/QuizScreen';
 import ScoreScreen from '../screens/ScoreScreen';
 import ResultsScreen from '../screens/ResultsScreen';
+import { TESTS } from '../data/tests';
 
 const Stack = createNativeStackNavigator<HomeStackParamList>();
 const Drawer = createDrawerNavigator<RootDrawerParamList>();
 
 function HomeStack() {
   return (
-    <Stack.Navigator>
+    <Stack.Navigator
+      screenOptions={{
+        contentStyle: { backgroundColor: '#f9fafb' },
+      }}
+    >
       <Stack.Screen
         name="Home"
         component={HomeScreen}
@@ -28,7 +33,8 @@ function HomeStack() {
         name="Quiz"
         component={QuizScreen}
         options={({ route }) => ({
-          title: route.params.testName ?? 'Test',
+          title:
+            TESTS.find((t) => t.id === route.params.testId)?.name ?? 'Test',
         })}
       />
       <Stack.Screen
@@ -44,6 +50,9 @@ export default function RootNavigator() {
   return (
     <Drawer.Navigator
       drawerContent={(props) => <DrawerContent {...props} />}
+      screenOptions={{
+        sceneStyle: { backgroundColor: '#f9fafb' },
+      }}
     >
       <Drawer.Screen
         name="Main"

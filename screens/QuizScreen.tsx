@@ -1,11 +1,10 @@
-import { useState, useEffect, useCallback } from 'react';
+import { useState, useEffect, useCallback, useMemo } from 'react';
 import {
   View,
   Text,
   Pressable,
   StyleSheet,
   AppState,
-  ActivityIndicator,
 } from 'react-native';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 import type { HomeStackParamList } from '../navigation/types';
@@ -13,11 +12,6 @@ import { TASKS_BY_TEST_ID, type Answer } from '../data/tasks';
 
 type Props = NativeStackScreenProps<HomeStackParamList, 'Quiz'>;
 type Task = (typeof TASKS_BY_TEST_ID)[string][number];
-
-type FetchState =
-  | { status: 'loading' }
-  | { status: 'error'; message: string }
-  | { status: 'ready'; tasks: Task[] };
 
 type QuizState = {
   currentIndex: number;
@@ -27,13 +21,6 @@ type QuizState = {
 };
 
 const EMPTY_TASKS: Task[] = [];
-
-async function fetchTasksForTest(
-  testId: string,
-  _signal: AbortSignal
-): Promise<Task[]> {
-  return TASKS_BY_TEST_ID[testId] ?? EMPTY_TASKS;
-}
 
 function advanceQuizState(
   prev: QuizState,
@@ -62,17 +49,34 @@ function advanceQuizState(
 export default function QuizScreen({ route, navigation }: Props) {
   const { testId } = route.params;
 
-  const [fetchState, setFetchState] = useState<FetchState>({ status: 'loading' });
-  const [retryCount, setRetryCount] = useState(0);
-  const [quiz, setQuiz] = useState<QuizState>({
+  const tasks = useMemo(
+    () =>
+      (TASKS_BY_TEST_ID[testId] ?? EMPTY_TASKS).filter(
+        (task) => task.answers.length > 0
+      ),
+    [testId]
+  );
+
+  const [prevTestId, setPrevTestId] = useState(testId);
+  const [quiz, setQuiz] = useState<QuizState>(() => ({
     currentIndex: 0,
     score: 0,
-    timeLeft: 0,
+    timeLeft: tasks[0]?.duration ?? 0,
     isFinished: false,
-  });
+  }));
   const [isAppActive, setIsAppActive] = useState(
     () => AppState.currentState === 'active'
   );
+
+  if (prevTestId !== testId) {
+    setPrevTestId(testId);
+    setQuiz({
+      currentIndex: 0,
+      score: 0,
+      timeLeft: tasks[0]?.duration ?? 0,
+      isFinished: false,
+    });
+  }
 
   useEffect(() => {
     const subscription = AppState.addEventListener('change', (nextState) => {
@@ -83,60 +87,17 @@ export default function QuizScreen({ route, navigation }: Props) {
   }, []);
 
   useEffect(() => {
-    const controller = new AbortController();
-
-    async function loadTasks() {
-      setFetchState({ status: 'loading' });
-
-      try {
-        const rawTasks = await fetchTasksForTest(testId, controller.signal);
-        if (controller.signal.aborted) return;
-
-        const validTasks = rawTasks.filter((task) => task.answers.length > 0);
-        setFetchState({ status: 'ready', tasks: validTasks });
-        setQuiz({
-          currentIndex: 0,
-          score: 0,
-          timeLeft: validTasks[0]?.duration ?? 0,
-          isFinished: false,
-        });
-      } catch {
-        if (controller.signal.aborted) return;
-        setFetchState({
-          status: 'error',
-          message: 'Nie udało się pobrać pytań z serwera.',
-        });
-      }
-    }
-
-    loadTasks();
-
-    return () => controller.abort();
-  }, [testId, retryCount]);
-
-  const tasks = fetchState.status === 'ready' ? fetchState.tasks : EMPTY_TASKS;
-
-  useEffect(() => {
-    if (fetchState.status === 'ready' && quiz.isFinished && tasks.length > 0) {
+    if (quiz.isFinished && tasks.length > 0) {
       navigation.replace('Score', {
         testId,
         score: quiz.score,
         total: tasks.length,
       });
     }
-  }, [
-    fetchState.status,
-    quiz.isFinished,
-    quiz.score,
-    testId,
-    tasks.length,
-    navigation,
-  ]);
+  }, [quiz.isFinished, quiz.score, testId, tasks.length, navigation]);
 
   const submitAnswer = useCallback(
     (questionIndex: number, isCorrect: boolean) => {
-      if (fetchState.status !== 'ready') return;
-
       setQuiz((prev) => {
         if (prev.isFinished || prev.currentIndex !== questionIndex) {
           return prev;
@@ -144,14 +105,10 @@ export default function QuizScreen({ route, navigation }: Props) {
         return advanceQuizState(prev, isCorrect, tasks);
       });
     },
-    [fetchState.status, tasks]
+    [tasks]
   );
 
-  const isTimerRunning =
-    fetchState.status === 'ready' &&
-    tasks.length > 0 &&
-    !quiz.isFinished &&
-    isAppActive;
+  const isTimerRunning = tasks.length > 0 && !quiz.isFinished && isAppActive;
 
   useEffect(() => {
     if (!isTimerRunning) return;
@@ -168,42 +125,6 @@ export default function QuizScreen({ route, navigation }: Props) {
 
     return () => clearInterval(timerId);
   }, [isTimerRunning, quiz.currentIndex, tasks]);
-
-  if (fetchState.status === 'loading') {
-    return (
-      <View style={styles.centered}>
-        <ActivityIndicator size="large" color="#2563eb" />
-        <Text style={styles.emptySubtitle}>Pobieranie pytań...</Text>
-      </View>
-    );
-  }
-
-  if (fetchState.status === 'error') {
-    return (
-      <View style={styles.centered}>
-        <Text style={styles.emptyTitle}>Błąd połączenia</Text>
-        <Text style={styles.emptySubtitle}>{fetchState.message}</Text>
-        <Pressable
-          style={({ pressed }) => [
-            styles.backButton,
-            pressed && styles.buttonPressed,
-          ]}
-          onPress={() => setRetryCount((prev) => prev + 1)}
-        >
-          <Text style={styles.backButtonText}>Spróbuj ponownie</Text>
-        </Pressable>
-        <Pressable
-          style={({ pressed }) => [
-            styles.secondaryButton,
-            pressed && styles.buttonPressed,
-          ]}
-          onPress={() => navigation.goBack()}
-        >
-          <Text style={styles.secondaryButtonText}>Wróć do listy testów</Text>
-        </Pressable>
-      </View>
-    );
-  }
 
   if (tasks.length === 0) {
     return (
@@ -295,16 +216,6 @@ const styles = StyleSheet.create({
   },
   backButtonText: {
     color: '#ffffff',
-    fontSize: 15,
-    fontWeight: '600',
-  },
-  secondaryButton: {
-    paddingVertical: 12,
-    paddingHorizontal: 24,
-    borderRadius: 12,
-  },
-  secondaryButtonText: {
-    color: '#374151',
     fontSize: 15,
     fontWeight: '600',
   },

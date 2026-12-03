@@ -38,7 +38,7 @@ const styles = StyleSheet.create({
     flex: 1,
     justifyContent: 'space-between',
     padding: 24,
-    backgroundColor: '#ffffff',
+    backgroundColor: '#f9fafb',
   },
   content: {
     marginTop: 32,
@@ -52,7 +52,7 @@ const styles = StyleSheet.create({
   body: {
     fontSize: 16,
     lineHeight: 24,
-    color: '#374151',
+    color: '#4b5563',
   },
   button: {
     backgroundColor: '#2563eb',
