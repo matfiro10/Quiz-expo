@@ -6,6 +6,7 @@ import {
   type DrawerContentComponentProps,
 } from '@react-navigation/drawer';
 import { TESTS } from '../data/tests';
+import { FONTS } from '../constants/fonts';
 
 export default function DrawerContent(props: DrawerContentComponentProps) {
   return (
@@ -37,14 +38,17 @@ const styles = StyleSheet.create({
     marginTop: 12,
     paddingTop: 12,
     borderTopWidth: 1,
-    borderTopColor: '#e5e7eb',
+    borderTopColor: '#eee',
   },
   sectionTitle: {
     marginLeft: 16,
     marginBottom: 4,
     fontSize: 12,
-    fontWeight: '700',
+    fontFamily: FONTS.heading,
     textTransform: 'uppercase',
-    color: '#6b7280',
+    color: '#777',
+  },
+  drawerLabel: {
+    fontFamily: FONTS.body,
   },
 });

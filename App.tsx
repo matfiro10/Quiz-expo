@@ -1,18 +1,25 @@
 import 'react-native-gesture-handler';
 
-import { useState, useEffect, useCallback } from 'react';
+import { useState, useEffect } from 'react';
+import { ActivityIndicator, View } from 'react-native';
 import { StatusBar } from 'expo-status-bar';
 import { NavigationContainer } from '@react-navigation/native';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
-import * as SplashScreen from 'expo-splash-screen';
+import {
+  useFonts,
+  Merriweather_700Bold,
+} from '@expo-google-fonts/merriweather';
+import { OpenSans_400Regular } from '@expo-google-fonts/open-sans';
 import RootNavigator from './navigation/RootNavigator';
 import WelcomeScreen from './screens/WelcomeScreen';
 import { hasAcceptedTerms, acceptTerms } from './storage/terms';
 
-SplashScreen.preventAutoHideAsync().catch(() => {});
-
 export default function App() {
+  const [fontsReady] = useFonts({
+    Merriweather_700Bold,
+    OpenSans_400Regular,
+  });
   const [accepted, setAccepted] = useState<boolean | null>(null);
 
   useEffect(() => {
@@ -24,31 +31,25 @@ export default function App() {
   const handleAccept = async () => {
     try {
       await acceptTerms();
-    } catch {
-
-    }
+    } catch {}
     setAccepted(true);
   };
 
-  const onLayoutRootView = useCallback(() => {
-    if (accepted !== null) {
-      SplashScreen.hideAsync().catch(() => {});
-    }
-  }, [accepted]);
-
-  if (accepted === null) {
-    return null;
-  }
+  const isLoading = !fontsReady || accepted === null;
 
   return (
-    <GestureHandlerRootView style={{ flex: 1 }} onLayout={onLayoutRootView}>
+    <GestureHandlerRootView style={{ flex: 1 }}>
       <SafeAreaProvider>
-        {!accepted ? (
+        {isLoading ? (
+          <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center' }}>
+            <ActivityIndicator size="large" color="#2563eb" />
+          </View>
+        ) : !accepted ? (
           <WelcomeScreen onAccept={handleAccept} />
         ) : (
           <NavigationContainer>
             <RootNavigator />
-            <StatusBar style="light" />
+            <StatusBar style="auto" />
           </NavigationContainer>
         )}
       </SafeAreaProvider>

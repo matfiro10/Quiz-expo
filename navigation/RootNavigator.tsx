@@ -10,6 +10,7 @@ import QuizScreen from '../screens/QuizScreen';
 import ScoreScreen from '../screens/ScoreScreen';
 import ResultsScreen from '../screens/ResultsScreen';
 import { TESTS } from '../data/tests';
+import { FONTS } from '../constants/fonts';
 
 const Stack = createNativeStackNavigator<HomeStackParamList>();
 const Drawer = createDrawerNavigator<RootDrawerParamList>();
@@ -18,7 +19,7 @@ function HomeStack() {
   return (
     <Stack.Navigator
       screenOptions={{
-        contentStyle: { backgroundColor: '#f9fafb' },
+        headerTitleStyle: { fontFamily: FONTS.heading },
       }}
     >
       <Stack.Screen
@@ -51,7 +52,8 @@ export default function RootNavigator() {
     <Drawer.Navigator
       drawerContent={(props) => <DrawerContent {...props} />}
       screenOptions={{
-        sceneStyle: { backgroundColor: '#f9fafb' },
+        headerTitleStyle: { fontFamily: FONTS.heading },
+        drawerLabelStyle: { fontFamily: FONTS.body },
       }}
     >
       <Drawer.Screen

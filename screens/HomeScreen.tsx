@@ -3,6 +3,7 @@ import { useNavigation } from '@react-navigation/native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { TESTS, type TestSummary } from '../data/tests';
 import type { HomeNavigation } from '../navigation/types';
+import { FONTS } from '../constants/fonts';
 
 export default function HomeScreen() {
   const navigation = useNavigation<HomeNavigation>();
@@ -44,7 +45,7 @@ export default function HomeScreen() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#f9fafb',
+    backgroundColor: '#fff',
   },
   flatList: {
     flex: 1,
@@ -55,42 +56,42 @@ const styles = StyleSheet.create({
   },
   card: {
     padding: 16,
-    borderRadius: 14,
+    borderRadius: 8,
     borderWidth: 1,
-    borderColor: '#e5e7eb',
-    backgroundColor: '#ffffff',
-    gap: 6,
+    borderColor: '#ddd',
+    gap: 4,
   },
   title: {
     fontSize: 18,
-    fontWeight: '600',
-    color: '#111827',
+    fontFamily: FONTS.heading,
   },
   description: {
     fontSize: 14,
-    color: '#4b5563',
+    fontFamily: FONTS.body,
+    color: '#555',
   },
   tasks: {
     fontSize: 12,
-    color: '#6b7280',
+    fontFamily: FONTS.body,
+    color: '#777',
     marginTop: 4,
   },
   footer: {
     paddingTop: 16,
     paddingHorizontal: 16,
     borderTopWidth: 1,
-    borderTopColor: '#e5e7eb',
-    backgroundColor: '#ffffff',
+    borderTopColor: '#eee',
+    backgroundColor: '#fff',
   },
   footerButton: {
     padding: 14,
-    borderRadius: 12,
-    backgroundColor: '#2563eb',
+    borderRadius: 8,
+    backgroundColor: '#222',
     alignItems: 'center',
   },
   footerButtonText: {
-    color: '#ffffff',
+    color: '#fff',
     fontSize: 16,
-    fontWeight: '600',
+    fontFamily: FONTS.heading,
   },
 });

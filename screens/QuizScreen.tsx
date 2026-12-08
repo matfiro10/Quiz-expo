@@ -9,6 +9,7 @@ import {
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 import type { HomeStackParamList } from '../navigation/types';
 import { TASKS_BY_TEST_ID, type Answer } from '../data/tasks';
+import { FONTS } from '../constants/fonts';
 
 type Props = NativeStackScreenProps<HomeStackParamList, 'Quiz'>;
 type Task = (typeof TASKS_BY_TEST_ID)[string][number];
@@ -198,12 +199,13 @@ const styles = StyleSheet.create({
   },
   emptyTitle: {
     fontSize: 18,
-    fontWeight: '700',
+    fontFamily: FONTS.heading,
     color: '#111827',
     textAlign: 'center',
   },
   emptySubtitle: {
     fontSize: 14,
+    fontFamily: FONTS.body,
     color: '#6b7280',
     textAlign: 'center',
     marginBottom: 12,
@@ -217,7 +219,17 @@ const styles = StyleSheet.create({
   backButtonText: {
     color: '#ffffff',
     fontSize: 15,
-    fontWeight: '600',
+    fontFamily: FONTS.body,
+  },
+  secondaryButton: {
+    paddingVertical: 12,
+    paddingHorizontal: 24,
+    borderRadius: 12,
+  },
+  secondaryButtonText: {
+    color: '#374151',
+    fontSize: 15,
+    fontFamily: FONTS.body,
   },
   topBar: {
     flexDirection: 'row',
@@ -233,12 +245,12 @@ const styles = StyleSheet.create({
   },
   progressText: {
     fontSize: 14,
-    fontWeight: '600',
+    fontFamily: FONTS.body,
     color: '#374151',
   },
   timerText: {
     fontSize: 14,
-    fontWeight: '700',
+    fontFamily: FONTS.heading,
     color: '#059669',
   },
   timerWarning: {
@@ -254,7 +266,7 @@ const styles = StyleSheet.create({
   },
   questionText: {
     fontSize: 20,
-    fontWeight: '700',
+    fontFamily: FONTS.heading,
     color: '#111827',
     lineHeight: 28,
   },
@@ -277,7 +289,7 @@ const styles = StyleSheet.create({
   },
   answerText: {
     fontSize: 16,
+    fontFamily: FONTS.body,
     color: '#1f2937',
-    fontWeight: '500',
   },
 });

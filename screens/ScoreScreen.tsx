@@ -12,6 +12,7 @@ import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 import type { HomeStackParamList } from '../navigation/types';
 import { TESTS } from '../data/tests';
 import { saveQuizResult } from '../storage/resultsStorage';
+import { FONTS } from '../constants/fonts';
 
 type Props = NativeStackScreenProps<HomeStackParamList, 'Score'>;
 
@@ -140,12 +141,12 @@ const styles = StyleSheet.create({
   },
   scoreText: {
     fontSize: 56,
-    fontWeight: '800',
+    fontFamily: FONTS.heading,
     color: '#111827',
   },
   testNameText: {
     fontSize: 20,
-    fontWeight: '600',
+    fontFamily: FONTS.heading,
     color: '#4b5563',
   },
   formBox: {
@@ -159,11 +160,13 @@ const styles = StyleSheet.create({
     paddingHorizontal: 16,
     paddingVertical: 14,
     fontSize: 16,
+    fontFamily: FONTS.body,
     color: '#111827',
   },
   errorText: {
     color: '#dc2626',
     fontSize: 14,
+    fontFamily: FONTS.body,
   },
   primaryButton: {
     backgroundColor: '#2563eb',
@@ -188,11 +191,11 @@ const styles = StyleSheet.create({
   primaryButtonText: {
     color: '#ffffff',
     fontSize: 16,
-    fontWeight: '600',
+    fontFamily: FONTS.body,
   },
   secondaryButtonText: {
     color: '#374151',
     fontSize: 16,
-    fontWeight: '600',
+    fontFamily: FONTS.body,
   },
 });

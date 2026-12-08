@@ -2,6 +2,7 @@ import { useState, useCallback } from 'react';
 import { View, Text, FlatList, RefreshControl, StyleSheet } from 'react-native';
 import { useFocusEffect } from '@react-navigation/native';
 import { getSavedResults, type Result } from '../storage/resultsStorage';
+import { FONTS } from '../constants/fonts';
 
 export default function ResultsScreen() {
   const [results, setResults] = useState<Result[]>([]);
@@ -69,18 +70,20 @@ export default function ResultsScreen() {
 
 const styles = StyleSheet.create({
   flatList: {
-    flex: 1,
+  flex: 1,
     backgroundColor: '#f9fafb',
   },
   list: {
     padding: 20,
     gap: 12,
     flexGrow: 1,
+    backgroundColor: '#f9fafb',
   },
   emptyText: {
     textAlign: 'center',
     color: '#6b7280',
     fontSize: 15,
+    fontFamily: FONTS.body,
     marginTop: 32,
   },
   row: {
@@ -99,17 +102,18 @@ const styles = StyleSheet.create({
   },
   nick: {
     fontSize: 16,
-    fontWeight: '700',
+    fontFamily: FONTS.heading,
     color: '#111827',
   },
   meta: {
     fontSize: 13,
+    fontFamily: FONTS.body,
     color: '#6b7280',
     marginTop: 2,
   },
   score: {
     fontSize: 16,
-    fontWeight: '700',
+    fontFamily: FONTS.heading,
     color: '#2563eb',
   },
 });
