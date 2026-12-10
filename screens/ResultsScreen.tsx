@@ -1,38 +1,56 @@
-import { useState, useCallback } from 'react';
-import { View, Text, FlatList, RefreshControl, StyleSheet } from 'react-native';
+import { useCallback, useRef } from 'react';
+import {
+  ActivityIndicator,
+  FlatList,
+  Pressable,
+  RefreshControl,
+  StyleSheet,
+  Text,
+  View,
+} from 'react-native';
 import { useFocusEffect } from '@react-navigation/native';
-import { getSavedResults, type Result } from '../storage/resultsStorage';
+import type { Result } from '../storage/resultsStorage';
+import { fetchResults } from '../api/client';
+import { useRemote } from '../api/useRemote';
 import { FONTS } from '../constants/fonts';
 
 export default function ResultsScreen() {
-  const [results, setResults] = useState<Result[]>([]);
-  const [refreshing, setRefreshing] = useState(false);
+  const { data, loading, error, reload } = useRemote(fetchResults);
+  const results = data ?? [];
+  const hasFocusedOnceRef = useRef(false);
 
   useFocusEffect(
     useCallback(() => {
-      let isActive = true;
-
-      getSavedResults().then((stored) => {
-        if (isActive) {
-          setResults(stored);
-        }
-      });
-
-      return () => {
-        isActive = false;
-      };
-    }, [])
+      if (!hasFocusedOnceRef.current) {
+        hasFocusedOnceRef.current = true;
+        return;
+      }
+      void reload();
+    }, [reload])
   );
 
-  const handleRefresh = useCallback(async () => {
-    setRefreshing(true);
-    try {
-      const stored = await getSavedResults();
-      setResults(stored);
-    } finally {
-      setRefreshing(false);
-    }
-  }, []);
+  if (loading && results.length === 0) {
+    return (
+      <View style={styles.centered}>
+        <ActivityIndicator size="large" color="#111827" />
+        <Text style={styles.statusText}>Ładowanie wyników...</Text>
+      </View>
+    );
+  }
+
+  if (error && results.length === 0) {
+    return (
+      <View style={styles.centered}>
+        <Text style={styles.errorText}>{error}</Text>
+        <Pressable
+          style={styles.retryButton}
+          onPress={() => void reload()}
+        >
+          <Text style={styles.retryButtonText}>Spróbuj ponownie</Text>
+        </Pressable>
+      </View>
+    );
+  }
 
   return (
     <FlatList<Result>
@@ -42,11 +60,18 @@ export default function ResultsScreen() {
       contentContainerStyle={styles.list}
       refreshControl={
         <RefreshControl
-          refreshing={refreshing}
-          onRefresh={handleRefresh}
-          colors={['#2563eb']}
-          tintColor="#2563eb"
+          refreshing={loading}
+          onRefresh={() => void reload()}
+          colors={['#111827']}
+          tintColor="#111827"
         />
+      }
+      ListHeaderComponent={
+        error ? (
+          <View style={styles.banner}>
+            <Text style={styles.bannerText}>{error}</Text>
+          </View>
+        ) : undefined
       }
       ListEmptyComponent={
         <Text style={styles.emptyText}>Brak zapisanych wyników.</Text>
@@ -69,8 +94,50 @@ export default function ResultsScreen() {
 }
 
 const styles = StyleSheet.create({
+  centered: {
+    flex: 1,
+    justifyContent: 'center',
+    alignItems: 'center',
+    padding: 24,
+    backgroundColor: '#f9fafb',
+    gap: 12,
+  },
+  statusText: {
+    fontSize: 15,
+    fontFamily: FONTS.body,
+    color: '#6b7280',
+  },
+  errorText: {
+    fontSize: 15,
+    fontFamily: FONTS.body,
+    color: '#dc2626',
+    textAlign: 'center',
+  },
+  retryButton: {
+    backgroundColor: '#111827',
+    paddingVertical: 12,
+    paddingHorizontal: 20,
+    borderRadius: 10,
+  },
+  retryButtonText: {
+    color: '#ffffff',
+    fontSize: 15,
+    fontFamily: FONTS.body,
+  },
+  banner: {
+    backgroundColor: '#fef2f2',
+    borderWidth: 1,
+    borderColor: '#fecaca',
+    borderRadius: 10,
+    padding: 12,
+  },
+  bannerText: {
+    color: '#dc2626',
+    fontSize: 13,
+    fontFamily: FONTS.body,
+  },
   flatList: {
-  flex: 1,
+    flex: 1,
     backgroundColor: '#f9fafb',
   },
   list: {
@@ -114,6 +181,6 @@ const styles = StyleSheet.create({
   score: {
     fontSize: 16,
     fontFamily: FONTS.heading,
-    color: '#2563eb',
+    color: '#111827',
   },
 });

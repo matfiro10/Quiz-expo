@@ -12,6 +12,7 @@ import {
 } from '@expo-google-fonts/merriweather';
 import { OpenSans_400Regular } from '@expo-google-fonts/open-sans';
 import RootNavigator from './navigation/RootNavigator';
+import { TestsProvider } from './api/TestsContext';
 import WelcomeScreen from './screens/WelcomeScreen';
 import { hasAcceptedTerms, acceptTerms } from './storage/terms';
 
@@ -42,14 +43,16 @@ export default function App() {
       <SafeAreaProvider>
         {isLoading ? (
           <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center' }}>
-            <ActivityIndicator size="large" color="#2563eb" />
+            <ActivityIndicator size="large" color="#111827" />
           </View>
         ) : !accepted ? (
           <WelcomeScreen onAccept={handleAccept} />
         ) : (
           <NavigationContainer>
-            <RootNavigator />
-            <StatusBar style="auto" />
+            <TestsProvider>
+              <RootNavigator />
+              <StatusBar style="auto" />
+            </TestsProvider>
           </NavigationContainer>
         )}
       </SafeAreaProvider>

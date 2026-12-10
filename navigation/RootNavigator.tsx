@@ -9,13 +9,15 @@ import HomeScreen from '../screens/HomeScreen';
 import QuizScreen from '../screens/QuizScreen';
 import ScoreScreen from '../screens/ScoreScreen';
 import ResultsScreen from '../screens/ResultsScreen';
-import { TESTS } from '../data/tests';
+import { useTests } from '../api/TestsContext';
 import { FONTS } from '../constants/fonts';
 
 const Stack = createNativeStackNavigator<HomeStackParamList>();
 const Drawer = createDrawerNavigator<RootDrawerParamList>();
 
 function HomeStack() {
+  const { tests } = useTests();
+
   return (
     <Stack.Navigator
       screenOptions={{
@@ -35,7 +37,7 @@ function HomeStack() {
         component={QuizScreen}
         options={({ route }) => ({
           title:
-            TESTS.find((t) => t.id === route.params.testId)?.name ?? 'Test',
+            tests.find((t) => t.id === route.params.testId)?.name ?? 'Test',
         })}
       />
       <Stack.Screen

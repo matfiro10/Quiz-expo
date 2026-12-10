@@ -10,23 +10,26 @@ import {
 } from 'react-native';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 import type { HomeStackParamList } from '../navigation/types';
-import { TESTS } from '../data/tests';
+import { useTests } from '../api/TestsContext';
+import { postResult } from '../api/client';
 import { saveQuizResult } from '../storage/resultsStorage';
 import { FONTS } from '../constants/fonts';
 
 type Props = NativeStackScreenProps<HomeStackParamList, 'Score'>;
 
-type SaveStatus = 'idle' | 'saving' | 'saved';
+type SaveStatus = 'idle' | 'saving' | 'saved' | 'localOnly';
 
 export default function ScoreScreen({ route, navigation }: Props) {
   const { testId, score, total } = route.params;
-  const test = TESTS.find((t) => t.id === testId);
+  const { tests } = useTests();
+  const test = tests.find((t) => t.id === testId);
   const testName = test?.name ?? 'Test';
-  const testType = test?.type ?? 'Inny';
+  const testType = test?.type || testName;
 
   const [nick, setNick] = useState('');
   const [saveStatus, setSaveStatus] = useState<SaveStatus>('idle');
   const [error, setError] = useState('');
+  const [statusMessage, setStatusMessage] = useState('');
 
   const isLocked = saveStatus !== 'idle';
 
@@ -50,6 +53,7 @@ export default function ScoreScreen({ route, navigation }: Props) {
     }
 
     setError('');
+    setStatusMessage('');
     setSaveStatus('saving');
 
     try {
@@ -59,19 +63,36 @@ export default function ScoreScreen({ route, navigation }: Props) {
         total,
         type: testType,
       });
-      setSaveStatus('saved');
     } catch {
       setSaveStatus('idle');
-      setError('Nie udało się zapisać wyniku.');
+      setError('Nie udało się zapisać wyniku na urządzeniu.');
+      return;
+    }
+
+    try {
+      await postResult({
+        nick: trimmedNick,
+        score,
+        total,
+        type: testType,
+      });
+      setSaveStatus('saved');
+    } catch {
+      setSaveStatus('localOnly');
+      setStatusMessage(
+        'Zapisano na urządzeniu, ale nie udało się wysłać wyniku na serwer.'
+      );
     }
   };
 
   const buttonLabel =
     saveStatus === 'saved'
-      ? 'Wynik zapisany'
-      : saveStatus === 'saving'
-        ? 'Zapisywanie...'
-        : 'Zapisz wynik';
+      ? 'Wynik zapisany i wysłany'
+      : saveStatus === 'localOnly'
+        ? 'Zapisano na urządzeniu'
+        : saveStatus === 'saving'
+          ? 'Wysyłanie...'
+          : 'Zapisz i wyślij wynik';
 
   return (
     <KeyboardAvoidingView
@@ -100,11 +121,16 @@ export default function ScoreScreen({ route, navigation }: Props) {
         />
 
         {error ? <Text style={styles.errorText}>{error}</Text> : null}
+        {statusMessage ? (
+          <Text style={styles.warningText}>{statusMessage}</Text>
+        ) : null}
 
         <Pressable
           style={({ pressed }) => [
             styles.primaryButton,
             saveStatus === 'saved' && styles.savedButton,
+            saveStatus === 'localOnly' && styles.localOnlyButton,
+            saveStatus === 'saving' && styles.disabledButton,
             pressed && !isLocked && styles.buttonPressed,
           ]}
           onPress={handleSave}
@@ -168,14 +194,25 @@ const styles = StyleSheet.create({
     fontSize: 14,
     fontFamily: FONTS.body,
   },
+  warningText: {
+    color: '#b45309',
+    fontSize: 14,
+    fontFamily: FONTS.body,
+  },
   primaryButton: {
-    backgroundColor: '#2563eb',
+    backgroundColor: '#111827',
     paddingVertical: 16,
     borderRadius: 12,
     alignItems: 'center',
   },
   savedButton: {
     backgroundColor: '#059669',
+  },
+  localOnlyButton: {
+    backgroundColor: '#d97706',
+  },
+  disabledButton: {
+    opacity: 0.7,
   },
   secondaryButton: {
     backgroundColor: '#ffffff',

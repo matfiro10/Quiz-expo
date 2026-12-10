@@ -1,5 +1,6 @@
 import { useState, useEffect, useCallback, useMemo } from 'react';
 import {
+  ActivityIndicator,
   View,
   Text,
   Pressable,
@@ -8,11 +9,12 @@ import {
 } from 'react-native';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 import type { HomeStackParamList } from '../navigation/types';
-import { TASKS_BY_TEST_ID, type Answer } from '../data/tasks';
+import type { Answer, Task } from '../data/tasks';
+import { fetchTestTasks } from '../api/client';
+import { useRemote } from '../api/useRemote';
 import { FONTS } from '../constants/fonts';
 
 type Props = NativeStackScreenProps<HomeStackParamList, 'Quiz'>;
-type Task = (typeof TASKS_BY_TEST_ID)[string][number];
 
 type QuizState = {
   currentIndex: number;
@@ -20,8 +22,6 @@ type QuizState = {
   timeLeft: number;
   isFinished: boolean;
 };
-
-const EMPTY_TASKS: Task[] = [];
 
 function advanceQuizState(
   prev: QuizState,
@@ -50,34 +50,34 @@ function advanceQuizState(
 export default function QuizScreen({ route, navigation }: Props) {
   const { testId } = route.params;
 
-  const tasks = useMemo(
-    () =>
-      (TASKS_BY_TEST_ID[testId] ?? EMPTY_TASKS).filter(
-        (task) => task.answers.length > 0
-      ),
+  const { data, loading, error, reload } = useRemote(
+    () => fetchTestTasks(testId),
     [testId]
   );
 
-  const [prevTestId, setPrevTestId] = useState(testId);
-  const [quiz, setQuiz] = useState<QuizState>(() => ({
+  const tasks = useMemo(
+    () => (data ?? []).filter((task) => task.answers.length > 0),
+    [data]
+  );
+
+  const [quiz, setQuiz] = useState<QuizState>({
     currentIndex: 0,
     score: 0,
-    timeLeft: tasks[0]?.duration ?? 0,
+    timeLeft: 0,
     isFinished: false,
-  }));
+  });
   const [isAppActive, setIsAppActive] = useState(
     () => AppState.currentState === 'active'
   );
 
-  if (prevTestId !== testId) {
-    setPrevTestId(testId);
+  useEffect(() => {
     setQuiz({
       currentIndex: 0,
       score: 0,
       timeLeft: tasks[0]?.duration ?? 0,
       isFinished: false,
     });
-  }
+  }, [testId, tasks]);
 
   useEffect(() => {
     const subscription = AppState.addEventListener('change', (nextState) => {
@@ -109,7 +109,8 @@ export default function QuizScreen({ route, navigation }: Props) {
     [tasks]
   );
 
-  const isTimerRunning = tasks.length > 0 && !quiz.isFinished && isAppActive;
+  const isTimerRunning =
+    !loading && !error && tasks.length > 0 && !quiz.isFinished && isAppActive;
 
   useEffect(() => {
     if (!isTimerRunning) return;
@@ -126,6 +127,41 @@ export default function QuizScreen({ route, navigation }: Props) {
 
     return () => clearInterval(timerId);
   }, [isTimerRunning, quiz.currentIndex, tasks]);
+
+  if (loading) {
+    return (
+      <View style={styles.centered}>
+        <ActivityIndicator size="large" color="#111827" />
+        <Text style={styles.emptySubtitle}>Ładowanie pytań...</Text>
+      </View>
+    );
+  }
+
+  if (error) {
+    return (
+      <View style={styles.centered}>
+        <Text style={styles.errorTitle}>{error}</Text>
+        <Pressable
+          style={({ pressed }) => [
+            styles.backButton,
+            pressed && styles.buttonPressed,
+          ]}
+          onPress={() => void reload()}
+        >
+          <Text style={styles.backButtonText}>Spróbuj ponownie</Text>
+        </Pressable>
+        <Pressable
+          style={({ pressed }) => [
+            styles.secondaryButton,
+            pressed && styles.buttonPressed,
+          ]}
+          onPress={() => navigation.goBack()}
+        >
+          <Text style={styles.secondaryButtonText}>Wróć do listy testów</Text>
+        </Pressable>
+      </View>
+    );
+  }
 
   if (tasks.length === 0) {
     return (
@@ -197,6 +233,13 @@ const styles = StyleSheet.create({
     backgroundColor: '#f9fafb',
     gap: 12,
   },
+  errorTitle: {
+    fontSize: 16,
+    fontFamily: FONTS.body,
+    color: '#dc2626',
+    textAlign: 'center',
+    marginBottom: 4,
+  },
   emptyTitle: {
     fontSize: 18,
     fontFamily: FONTS.heading,
@@ -211,7 +254,7 @@ const styles = StyleSheet.create({
     marginBottom: 12,
   },
   backButton: {
-    backgroundColor: '#2563eb',
+    backgroundColor: '#111827',
     paddingVertical: 14,
     paddingHorizontal: 24,
     borderRadius: 12,
@@ -281,8 +324,8 @@ const styles = StyleSheet.create({
     borderColor: '#d1d5db',
   },
   answerButtonPressed: {
-    backgroundColor: '#eff6ff',
-    borderColor: '#2563eb',
+    backgroundColor: '#f3f4f6',
+    borderColor: '#111827',
   },
   buttonPressed: {
     opacity: 0.85,

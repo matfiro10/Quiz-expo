@@ -1,13 +1,23 @@
-import { FlatList, Pressable, StyleSheet, Text, View } from 'react-native';
+import {
+  ActivityIndicator,
+  FlatList,
+  Pressable,
+  RefreshControl,
+  StyleSheet,
+  Text,
+  View,
+} from 'react-native';
 import { useNavigation } from '@react-navigation/native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { TESTS, type TestSummary } from '../data/tests';
+import type { TestSummary } from '../data/tests';
 import type { HomeNavigation } from '../navigation/types';
+import { useTests } from '../api/TestsContext';
 import { FONTS } from '../constants/fonts';
 
 export default function HomeScreen() {
   const navigation = useNavigation<HomeNavigation>();
   const insets = useSafeAreaInsets();
+  const { tests, loading, error, refresh } = useTests();
 
   const renderItem = ({ item: test }: { item: TestSummary }) => (
     <Pressable
@@ -22,13 +32,48 @@ export default function HomeScreen() {
 
   return (
     <View style={styles.container}>
-      <FlatList
-        data={TESTS}
-        keyExtractor={(item) => item.id}
-        renderItem={renderItem}
-        style={styles.flatList}
-        contentContainerStyle={styles.list}
-      />
+      {loading && tests.length === 0 ? (
+        <View style={styles.centered}>
+          <ActivityIndicator size="large" color="#111827" />
+          <Text style={styles.statusText}>Ładowanie testów...</Text>
+        </View>
+      ) : error && tests.length === 0 ? (
+        <View style={styles.centered}>
+          <Text style={styles.errorText}>{error}</Text>
+          <Pressable
+            style={styles.retryButton}
+            onPress={() => void refresh()}
+          >
+            <Text style={styles.retryButtonText}>Spróbuj ponownie</Text>
+          </Pressable>
+        </View>
+      ) : (
+        <FlatList
+          data={tests}
+          keyExtractor={(item) => item.id}
+          renderItem={renderItem}
+          style={styles.flatList}
+          contentContainerStyle={styles.list}
+          refreshControl={
+            <RefreshControl
+              refreshing={loading}
+              onRefresh={() => void refresh()}
+              colors={['#111827']}
+              tintColor="#111827"
+            />
+          }
+          ListHeaderComponent={
+            error ? (
+              <View style={styles.banner}>
+                <Text style={styles.bannerText}>{error}</Text>
+              </View>
+            ) : undefined
+          }
+          ListEmptyComponent={
+            <Text style={styles.emptyText}>Brak dostępnych testów.</Text>
+          }
+        />
+      )}
 
       <View style={[styles.footer, { paddingBottom: 18 + insets.bottom }]}>
         <Pressable
@@ -47,12 +92,61 @@ const styles = StyleSheet.create({
     flex: 1,
     backgroundColor: '#fff',
   },
+  centered: {
+    flex: 1,
+    justifyContent: 'center',
+    alignItems: 'center',
+    padding: 24,
+    gap: 12,
+  },
+  statusText: {
+    fontSize: 15,
+    fontFamily: FONTS.body,
+    color: '#6b7280',
+  },
+  errorText: {
+    fontSize: 15,
+    fontFamily: FONTS.body,
+    color: '#dc2626',
+    textAlign: 'center',
+  },
+  retryButton: {
+    backgroundColor: '#111827',
+    paddingVertical: 12,
+    paddingHorizontal: 20,
+    borderRadius: 8,
+  },
+  retryButtonText: {
+    color: '#fff',
+    fontSize: 15,
+    fontFamily: FONTS.body,
+  },
+  banner: {
+    backgroundColor: '#fef2f2',
+    borderWidth: 1,
+    borderColor: '#fecaca',
+    borderRadius: 8,
+    padding: 12,
+  },
+  bannerText: {
+    color: '#dc2626',
+    fontSize: 13,
+    fontFamily: FONTS.body,
+  },
+  emptyText: {
+    textAlign: 'center',
+    color: '#6b7280',
+    fontSize: 15,
+    fontFamily: FONTS.body,
+    marginTop: 32,
+  },
   flatList: {
     flex: 1,
   },
   list: {
     padding: 16,
     gap: 12,
+    flexGrow: 1,
   },
   card: {
     padding: 16,

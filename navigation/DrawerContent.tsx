@@ -1,33 +1,47 @@
-import { StyleSheet, Text, View } from 'react-native';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
 import {
   DrawerContentScrollView,
   DrawerItem,
   DrawerItemList,
   type DrawerContentComponentProps,
 } from '@react-navigation/drawer';
-import { TESTS } from '../data/tests';
+import { useTests } from '../api/TestsContext';
 import { FONTS } from '../constants/fonts';
 
 export default function DrawerContent(props: DrawerContentComponentProps) {
+  const { tests, loading, error, refresh } = useTests();
+
   return (
     <DrawerContentScrollView {...props}>
       <DrawerItemList {...props} />
 
       <View style={styles.section}>
         <Text style={styles.sectionTitle}>Tests</Text>
-        {TESTS.map((test) => (
-          <DrawerItem
-            key={test.id}
-            label={test.name}
-            onPress={() => {
-              props.navigation.navigate('Main', {
-                screen: 'Quiz',
-                params: { testId: test.id },
-              });
-              props.navigation.closeDrawer();
-            }}
-          />
-        ))}
+        {loading && tests.length === 0 ? (
+          <Text style={styles.statusText}>Ładowanie testów...</Text>
+        ) : error && tests.length === 0 ? (
+          <View style={styles.errorBox}>
+            <Text style={styles.errorText}>{error}</Text>
+            <Pressable style={styles.retryButton} onPress={() => void refresh()}>
+              <Text style={styles.retryText}>Spróbuj ponownie</Text>
+            </Pressable>
+          </View>
+        ) : (
+          tests.map((test) => (
+            <DrawerItem
+              key={test.id}
+              label={test.name}
+              labelStyle={styles.drawerLabel}
+              onPress={() => {
+                props.navigation.navigate('Main', {
+                  screen: 'Quiz',
+                  params: { testId: test.id },
+                });
+                props.navigation.closeDrawer();
+              }}
+            />
+          ))
+        )}
       </View>
     </DrawerContentScrollView>
   );
@@ -50,5 +64,34 @@ const styles = StyleSheet.create({
   },
   drawerLabel: {
     fontFamily: FONTS.body,
+  },
+  statusText: {
+    marginHorizontal: 16,
+    marginVertical: 8,
+    fontSize: 13,
+    fontFamily: FONTS.body,
+    color: '#6b7280',
+  },
+  errorBox: {
+    marginHorizontal: 16,
+    marginVertical: 8,
+    gap: 8,
+  },
+  errorText: {
+    fontSize: 13,
+    fontFamily: FONTS.body,
+    color: '#dc2626',
+  },
+  retryButton: {
+    alignSelf: 'flex-start',
+    paddingVertical: 6,
+    paddingHorizontal: 12,
+    borderRadius: 6,
+    backgroundColor: '#111827',
+  },
+  retryText: {
+    fontSize: 12,
+    fontFamily: FONTS.body,
+    color: '#ffffff',
   },
 });
