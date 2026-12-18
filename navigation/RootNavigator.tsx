@@ -9,7 +9,7 @@ import HomeScreen from '../screens/HomeScreen';
 import QuizScreen from '../screens/QuizScreen';
 import ScoreScreen from '../screens/ScoreScreen';
 import ResultsScreen from '../screens/ResultsScreen';
-import { useTests } from '../api/TestsContext';
+import { useTests } from '../screens/TestsContext';
 import { FONTS } from '../constants/fonts';
 
 const Stack = createNativeStackNavigator<HomeStackParamList>();

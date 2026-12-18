@@ -10,9 +10,10 @@ import {
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 import type { HomeStackParamList } from '../navigation/types';
 import type { Answer, Task } from '../data/tasks';
-import { fetchTestTasks } from '../api/client';
+import { useTestDataService } from '../service/TestDataService';
 import { useRemote } from '../api/useRemote';
 import { FONTS } from '../constants/fonts';
+import { shuffle } from '../utils/shuffle';
 
 type Props = NativeStackScreenProps<HomeStackParamList, 'Quiz'>;
 
@@ -49,15 +50,17 @@ function advanceQuizState(
 
 export default function QuizScreen({ route, navigation }: Props) {
   const { testId } = route.params;
+  const service = useTestDataService();
 
   const { data, loading, error, reload } = useRemote(
-    () => fetchTestTasks(testId),
+    () => service.getTasksForTest(testId),
     [testId]
   );
 
   const tasks = useMemo(
-    () => (data ?? []).filter((task) => task.answers.length > 0),
-    [data]
+    () => shuffle((data?.data ?? []).filter((task) => task.answers.length > 0))
+            .map((task) => ({ ...task, answers: shuffle(task.answers) })),
+    [data?.data]
   );
 
   const [quiz, setQuiz] = useState<QuizState>({
@@ -71,13 +74,15 @@ export default function QuizScreen({ route, navigation }: Props) {
   );
 
   useEffect(() => {
-    setQuiz({
-      currentIndex: 0,
-      score: 0,
-      timeLeft: tasks[0]?.duration ?? 0,
-      isFinished: false,
-    });
-  }, [testId, tasks]);
+  if (tasks.length === 0) return;
+
+  setQuiz({
+    currentIndex: 0,
+    score: 0,
+    timeLeft: tasks[0].duration,
+    isFinished: false,
+  });
+}, [tasks]);
 
   useEffect(() => {
     const subscription = AppState.addEventListener('change', (nextState) => {

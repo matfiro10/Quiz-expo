@@ -10,7 +10,7 @@ import {
   toTaskList,
   toTestList,
   toTestSummary,
-} from './adapters.ts';
+} from '../api/adapters.ts';
 
 test('toTestSummary translates a real /quiz/tests entry', () => {
   const raw = {

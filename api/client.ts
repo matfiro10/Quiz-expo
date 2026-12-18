@@ -15,54 +15,6 @@ const TIMEOUT_MS = 10_000;
 
 export class NetworkError extends Error {}
 
-export async function request(
-  url: string,
-  init: RequestInit = {}
-): Promise<Response> {
-  const controller = new AbortController();
-  const timer = setTimeout(() => controller.abort(), TIMEOUT_MS);
-
-  try {
-    const response = await fetch(url, { ...init, signal: controller.signal });
-
-    if (!response.ok) {
-      throw new NetworkError(`HTTP ${response.status} for ${url}`);
-    }
-
-    return response;
-
-  } catch (error) {
-    if (error instanceof Error && error.name === 'AbortError') {
-      throw new NetworkError(`Request timed out after ${TIMEOUT_MS}ms for ${url}`);
-    }
-
-    throw error;
-
-  } finally {
-    clearTimeout(timer);
-  }
-}
-
-async function fetchJson(url: string): Promise<unknown> {
-  const response = await request(url);
-  return (await response.json()) as unknown;
-}
-
-export async function fetchTests(): Promise<TestSummary[]> {
-  const raw = await fetchJson(TESTS_URL);
-  return toTestList(raw);
-}
-
-export async function fetchTestTasks(testId: string): Promise<Task[]> {
-  const raw = await fetchJson(testDetailsUrl(testId));
-  return toTaskList(raw);
-}
-
-export async function fetchResults(): Promise<Result[]> {
-  const raw = await fetchJson(RESULTS_URL);
-  return toResultList(raw);
-}
-
 export type PostResultPayload = {
   nick: string;
   score: number;
@@ -70,15 +22,62 @@ export type PostResultPayload = {
   type: string;
 };
 
-export async function postResult({
-  nick,
-  score,
-  total,
-  type,
-}: PostResultPayload): Promise<void> {
-  await request(POST_RESULT_URL, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ nick, score, total, type }),
-  });
+export class ClientService {
+  async request(url: string, init: RequestInit = {}): Promise<Response> {
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), TIMEOUT_MS);
+
+    try {
+      const response = await fetch(url, { ...init, signal: controller.signal });
+
+      if (!response.ok) {
+        throw new NetworkError(`HTTP ${response.status} for ${url}`);
+      }
+
+      return response;
+    } catch (error) {
+      if (error instanceof Error && error.name === 'AbortError') {
+        throw new NetworkError(
+          `Request timed out after ${TIMEOUT_MS}ms for ${url}`
+        );
+      }
+
+      throw error;
+    } finally {
+      clearTimeout(timer);
+    }
+  }
+
+  private async fetchJson(url: string): Promise<unknown> {
+    const response = await this.request(url);
+    return (await response.json()) as unknown;
+  }
+
+  async fetchTests(): Promise<TestSummary[]> {
+    const raw = await this.fetchJson(TESTS_URL);
+    return toTestList(raw);
+  }
+
+  async fetchTestTasks(testId: string): Promise<Task[]> {
+    const raw = await this.fetchJson(testDetailsUrl(testId));
+    return toTaskList(raw);
+  }
+
+  async fetchResults(): Promise<Result[]> {
+    const raw = await this.fetchJson(RESULTS_URL);
+    return toResultList(raw);
+  }
+
+  async postResult({
+    nick,
+    score,
+    total,
+    type,
+  }: PostResultPayload): Promise<void> {
+    await this.request(POST_RESULT_URL, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ nick, score, total, type }),
+    });
+  }
 }

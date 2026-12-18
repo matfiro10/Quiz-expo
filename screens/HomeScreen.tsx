@@ -11,13 +11,23 @@ import { useNavigation } from '@react-navigation/native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import type { TestSummary } from '../data/tests';
 import type { HomeNavigation } from '../navigation/types';
-import { useTests } from '../api/TestsContext';
+import { useTests } from './TestsContext';
+import { useIsOnline } from '../network/network';
 import { FONTS } from '../constants/fonts';
 
 export default function HomeScreen() {
   const navigation = useNavigation<HomeNavigation>();
   const insets = useSafeAreaInsets();
-  const { tests, loading, error, refresh } = useTests();
+  const { tests, source, loading, error, refresh } = useTests();
+  const isOnline = useIsOnline();
+
+  const statusBannerText = !isOnline
+    ? 'Tryb offline — dane z pamięci urządzenia'
+    : source === 'cache'
+      ? 'Dane z pamięci urządzenia'
+      : source === 'network'
+        ? 'Świeże dane z serwera'
+        : null;
 
   const renderItem = ({ item: test }: { item: TestSummary }) => (
     <Pressable
@@ -63,9 +73,11 @@ export default function HomeScreen() {
             />
           }
           ListHeaderComponent={
-            error ? (
+            error || statusBannerText ? (
               <View style={styles.banner}>
-                <Text style={styles.bannerText}>{error}</Text>
+                <Text style={styles.bannerText}>
+                  {error ?? statusBannerText}
+                </Text>
               </View>
             ) : undefined
           }

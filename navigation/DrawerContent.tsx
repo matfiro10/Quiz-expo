@@ -5,8 +5,9 @@ import {
   DrawerItemList,
   type DrawerContentComponentProps,
 } from '@react-navigation/drawer';
-import { useTests } from '../api/TestsContext';
+import { useTests } from '../screens/TestsContext';
 import { FONTS } from '../constants/fonts';
+import { pickOne } from '../utils/pickOne';
 
 export default function DrawerContent(props: DrawerContentComponentProps) {
   const { tests, loading, error, refresh } = useTests();
@@ -14,6 +15,33 @@ export default function DrawerContent(props: DrawerContentComponentProps) {
   return (
     <DrawerContentScrollView {...props}>
       <DrawerItemList {...props} />
+
+      <View style={styles.section}>
+        <Text style={styles.sectionTitle}>Actions</Text>
+
+        <DrawerItem
+          label="Losowy Test"
+          labelStyle={styles.drawerLabel}
+          onPress={() => {
+            const randomTest = pickOne(tests);
+            if (!randomTest) return;
+
+            props.navigation.navigate('Main', {
+              screen: 'Quiz',
+              params: { testId: randomTest.id },
+            });
+            props.navigation.closeDrawer();
+          }}
+        />
+        <DrawerItem
+          label="Pobierz najnowsze testy"
+          labelStyle={styles.drawerLabel}
+          onPress={() => {
+            void refresh();
+            void props.navigation.closeDrawer();
+          }}
+        />
+      </View>
 
       <View style={styles.section}>
         <Text style={styles.sectionTitle}>Tests</Text>
@@ -61,6 +89,21 @@ const styles = StyleSheet.create({
     fontFamily: FONTS.heading,
     textTransform: 'uppercase',
     color: '#777',
+  },
+  actionItem: {
+    marginHorizontal: 10,
+    marginVertical: 4,
+    paddingHorizontal: 16,
+    paddingVertical: 12,
+    borderRadius: 4,
+  },
+  actionItemPressed: {
+    backgroundColor: 'rgba(0, 0, 0, 0.05)',
+  },
+  actionLabel: {
+    fontSize: 14,
+    fontFamily: FONTS.body,
+    color: 'rgba(28, 28, 30, 0.68)',
   },
   drawerLabel: {
     fontFamily: FONTS.body,

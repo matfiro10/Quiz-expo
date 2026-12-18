@@ -10,13 +10,25 @@ import {
 } from 'react-native';
 import { useFocusEffect } from '@react-navigation/native';
 import type { Result } from '../storage/resultsStorage';
-import { fetchResults } from '../api/client';
+import { useTestDataService } from '../service/TestDataService';
+import { useIsOnline } from '../network/network';
 import { useRemote } from '../api/useRemote';
 import { FONTS } from '../constants/fonts';
 
 export default function ResultsScreen() {
-  const { data, loading, error, reload } = useRemote(fetchResults);
-  const results = data ?? [];
+  const service = useTestDataService();
+  const isOnline = useIsOnline();
+  const { data, loading, error, reload } = useRemote(() => service.getResults());
+  const results = data?.data ?? [];
+  const source = data?.source ?? null;
+
+  const statusBannerText = !isOnline
+    ? 'Tryb offline — dane z pamięci urządzenia'
+    : source === 'cache'
+      ? 'Dane z pamięci urządzenia'
+      : source === 'network'
+        ? 'Świeże dane z serwera'
+        : null;
   const hasFocusedOnceRef = useRef(false);
 
   useFocusEffect(
@@ -67,9 +79,11 @@ export default function ResultsScreen() {
         />
       }
       ListHeaderComponent={
-        error ? (
+        error || statusBannerText ? (
           <View style={styles.banner}>
-            <Text style={styles.bannerText}>{error}</Text>
+            <Text style={styles.bannerText}>
+              {error ?? statusBannerText}
+            </Text>
           </View>
         ) : undefined
       }

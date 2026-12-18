@@ -10,9 +10,8 @@ import {
 } from 'react-native';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 import type { HomeStackParamList } from '../navigation/types';
-import { useTests } from '../api/TestsContext';
-import { postResult } from '../api/client';
-import { saveQuizResult } from '../storage/resultsStorage';
+import { useTests } from './TestsContext';
+import { useTestDataService } from '../service/TestDataService';
 import { FONTS } from '../constants/fonts';
 
 type Props = NativeStackScreenProps<HomeStackParamList, 'Score'>;
@@ -22,6 +21,7 @@ type SaveStatus = 'idle' | 'saving' | 'saved' | 'localOnly';
 export default function ScoreScreen({ route, navigation }: Props) {
   const { testId, score, total } = route.params;
   const { tests } = useTests();
+  const repo = useTestDataService();
   const test = tests.find((t) => t.id === testId);
   const testName = test?.name ?? 'Test';
   const testType = test?.type || testName;
@@ -57,31 +57,24 @@ export default function ScoreScreen({ route, navigation }: Props) {
     setSaveStatus('saving');
 
     try {
-      await saveQuizResult({
+      const outcome = await repo.saveResult({
         nick: trimmedNick,
         score,
         total,
         type: testType,
       });
+
+      if (outcome.sentToServer) {
+        setSaveStatus('saved');
+      } else {
+        setSaveStatus('localOnly');
+        setStatusMessage(
+          'Zapisano na urządzeniu, ale nie udało się wysłać wyniku na serwer.'
+        );
+      }
     } catch {
       setSaveStatus('idle');
       setError('Nie udało się zapisać wyniku na urządzeniu.');
-      return;
-    }
-
-    try {
-      await postResult({
-        nick: trimmedNick,
-        score,
-        total,
-        type: testType,
-      });
-      setSaveStatus('saved');
-    } catch {
-      setSaveStatus('localOnly');
-      setStatusMessage(
-        'Zapisano na urządzeniu, ale nie udało się wysłać wyniku na serwer.'
-      );
     }
   };
 
